@@ -1043,7 +1043,7 @@ Traceroutes can be run from specific Cloudflare data centers to your network thr
     id: 'packet-captures',
     title: 'Packet Captures',
     accessMethod: 'dashboard',
-    dashboardUrl: '',
+    dashboardUrl: 'https://dash.cloudflare.com/?to=/:account/networking-insights/health/diagnostics',
     definition: {
       source: 'https://developers.cloudflare.com/magic-firewall/packet-captures/',
       content: `Packet captures allow you to analyze the raw packet data your network sends to and receives from Cloudflare's network.
