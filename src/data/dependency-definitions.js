@@ -77,8 +77,8 @@ Cloudflare provides the IPs and handles all routing announcements. When using Cl
       {
         order: 1,
         title: 'Navigate to Magic Transit Routes',
-        description: 'Go to Magic Transit > Routes in the Cloudflare dashboard',
-        links: ['https://dash.cloudflare.com/?to=/:account/magic-transit/routes']
+        description: 'Go to Routes tab in the Cloudflare dashboard',
+        links: ['https://dash.cloudflare.com/?to=/:account/magic-networks/routes/route-config']
       },
       {
         order: 2,
@@ -147,7 +147,7 @@ Cloudflare applies configurations to the global network, which takes around one 
 
   'addressing-api-control': {
     id: 'addressing-api-control',
-    title: 'Dashboard or API only',
+    title: 'Advertise manually via dashboard or API',
     accessMethod: 'dashboard',
     dashboardUrl: 'https://dash.cloudflare.com/?to=/:account/magic-networks/routes',
     definition: {
@@ -202,7 +202,9 @@ Cloudflare applies configurations to the global network, which takes around one 
     dashboardUrl: '',
     definition: {
       source: 'https://developers.cloudflare.com/magic-transit/how-to/advertise-prefixes/#bgp-control-with-cloudflare-route-reflectors',
-      content: `A route reflector is a BGP router that redistributes routes to other routers, and in Cloudflare Magic Transit, customers peer with Cloudflare's route reflectors via BGP to dynamically control whether their prefix is advertised or withdrawn globally.
+      content: `This has to be configured via Cloudflare SE. 
+
+      A route reflector is a BGP router that redistributes routes to other routers, and in Cloudflare Magic Transit, customers peer with Cloudflare's route reflectors via BGP to dynamically control whether their prefix is advertised or withdrawn globally.
 
 **Analogy:**
 Without Route Reflector:
@@ -305,19 +307,16 @@ Enable auto-advertisement for individual Magic Network Monitoring rules through 
     dashboardUrl: '',
     definition: {
       source: 'https://developers.cloudflare.com/magic-transit/how-to/advertise-prefixes/#bgp-control-to-magic-routing-table',
-      content: `Automatically control prefix advertisements based on BGP routes learned through CNI with Dataplane v2, or GRE and IPsec tunnels (beta).
-
-**How It Works:**
-This method allows you to control Cloudflare's global prefix advertisements by managing the routes in your Magic Transit routing table through BGP peering. When you advertise or withdraw routes via BGP to Cloudflare, the system automatically adjusts global prefix advertisements accordingly.
+      content: `To enable automatic global announcement and withdrawal, enable this feature on the BGP prefix using the Addressing API.
 
 **Supported Connections:**
 - CNI with Dataplane v2
 - GRE tunnels (beta)
 - IPsec tunnels (beta)
 
-**Automatic Advertisement Logic:**
-- When you advertise a BGP route to Cloudflare's Magic routing table, Cloudflare automatically advertises the corresponding prefix globally
-- When you withdraw a BGP route from the Magic routing table, Cloudflare automatically withdraws the prefix globally
+**Once you configure this for a BGP prefix, Cloudflare applies the following logic:**
+- If there are no BGP routes in the Magic routing table exactly matching the BGP prefix, Cloudflare withdraws the BGP prefix.
+- If there is at least one BGP route in the Magic routing table exactly matching the BGP prefix, Cloudflare announces the BGP prefix.
 
 **Benefits:**
 - Seamless integration with your existing BGP infrastructure
@@ -1178,64 +1177,6 @@ You must configure MSS clamping on your routers BEFORE enabling Magic Transit. T
 
   },
 
-  'traffic-mode-decision': {
-    id: 'traffic-mode-decision',
-    title: 'Decide DSR or Ingress + Egress',
-    accessMethod: '',
-    dashboardUrl: '',
-    definition: {
-      source: 'https://developers.cloudflare.com/magic-transit/about/',
-      content: `Magic Transit offers two traffic modes. You must decide which to use before configuring:
-
-**Direct Server Return (DSR)**
-- Ingress traffic flows through Cloudflare
-- Egress traffic returns directly to the Internet
-- Asymmetric routing
-- Lower latency for responses
-- Requires source IP preservation support
-
-**Ingress + Egress**
-- Both inbound and outbound traffic flows through Cloudflare
-- Symmetric routing
-- Full traffic visibility
-- Simpler configuration
-
-Choose based on your network architecture, latency requirements, and whether you need full traffic inspection.`,
-      lastUpdated: '2025-01-27'
-    },
-
-
-    
-    subSteps: [
-      {
-        order: 1,
-        title: 'Understand traffic patterns',
-        description: 'Analyze your current ingress/egress traffic volumes and flows',
-        links: []
-      },
-      {
-        order: 2,
-        title: 'Evaluate DSR requirements',
-        description: 'Check if your infrastructure supports Direct Server Return',
-        links: []
-      },
-      {
-        order: 3,
-        title: 'Choose traffic mode',
-        description: 'Select DSR or Ingress+Egress based on requirements',
-        links: []
-      },
-      {
-        order: 4,
-        title: 'Document decision',
-        description: 'Share choice with Cloudflare account team for configuration',
-        links: []
-      }
-    ],
-    
-
-  },
-
   'onboarding-ip-prefixes': {
     id: 'onboarding-ip-prefixes',
     title: 'Define IP prefixes',
@@ -1263,7 +1204,7 @@ After you add a prefix, you should validate the prefixes.
     dashboardUrl: '',
     definition: {
       source: 'https://developers.cloudflare.com/byoip/get-started/#validate-prefix-ownership',
-      content: `Prefix validation is comprised of three checks:
+      content: `This process will be completed on the backend by Cloudflare.Prefix validation is comprised of three checks:
 
 **IRR:** 
 An IRR record with a covering prefix and matching ASN must exist in RADB
@@ -1429,8 +1370,8 @@ If you use Magic Transit and anycast IPsec tunnels, we recommend disabling anti-
       },
       {
         order: 6,
-        title: 'Enter Cloudflare endpoint',
-        description: 'Enter the anycast address you received from your account team.',
+        title: 'Select Cloudflare endpoint',
+        description: 'This field will be prepopulated and you can choose one from the two anycast addresses you received from your account team.',
         links: []
       },
       {
@@ -1580,7 +1521,7 @@ Configure BGP and routing once the physical connection is active
         order: 3,
         title: 'Go to Interconnects',
         description: 'Navigate to the Interconnects page',
-        links: ['https://dash.cloudflare.com/?to=/:account/interconnects']
+        links: ['https://dash.cloudflare.com/?to=/:account/magic-networks/connections/cni-tunnels']
       },
       {
         order: 4,

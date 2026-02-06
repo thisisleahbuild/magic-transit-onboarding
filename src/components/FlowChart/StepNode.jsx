@@ -47,6 +47,15 @@ const StepNode = ({ data, isConnectable }) => {
         className="!w-2 !h-2 !bg-cf-gray-900 !border !border-cf-gray-300"
       />
       
+      <Handle
+        type="target"
+        position={Position.Bottom}
+        id="bottom"
+        isConnectable={isConnectable}
+        style={{ opacity: 0 }}
+        className="!w-2 !h-2 !bg-cf-gray-900 !border !border-cf-gray-300"
+      />
+      
       <div
         onClick={handleClick}
         className={`
@@ -147,8 +156,18 @@ const StepNode = ({ data, isConnectable }) => {
       <Handle
         type="source"
         position={Position.Right}
+        id="right"
         isConnectable={isConnectable}
         style={{ top: '32px', opacity: 0 }}
+        className="!w-2 !h-2 !bg-cf-gray-900 !border !border-cf-gray-300"
+      />
+      
+      <Handle
+        type="source"
+        position={Position.Top}
+        id="top"
+        isConnectable={isConnectable}
+        style={{ opacity: 0 }}
         className="!w-2 !h-2 !bg-cf-gray-900 !border !border-cf-gray-300"
       />
       

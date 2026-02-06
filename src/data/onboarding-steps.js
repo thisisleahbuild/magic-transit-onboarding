@@ -100,11 +100,6 @@ export const onboardingSteps = [
         id: 'mss-setup',
         label: 'Set up Maximum Segment Size (MSS)',
         type: 'prerequisite'
-      },
-      {
-        id: 'traffic-mode-decision',
-        label: 'Decide DSR or Ingress + Egress',
-        type: 'prerequisite'
       }
     ],
     timeEstimate: '',
@@ -144,7 +139,7 @@ export const onboardingSteps = [
     docLink: 'https://developers.cloudflare.com/magic-transit/how-to/configure-tunnel-endpoints/#gre-and-ipsec-tunnels',
     dependencies: [
       {
-        groupTitle: 'Choose Tunnel Type',
+        groupTitle: 'Choose a Type or both',
         type: 'group',
         items: [
           {
@@ -267,7 +262,7 @@ export const onboardingSteps = [
     dependencies: [
       {
         id: 'addressing-api-control',
-        label: 'Manual through Dashboard or API',
+        label: 'Advertise manually via dashboard or API',
         type: 'configuration'
       },
       {
@@ -413,8 +408,9 @@ export const stepConnections = [
   { source: 'onboarding-ip-prefixes', target: 'network-interconnect-setup', animated: false },
   { source: 'gre-ipsec-tunnel-setup', target: 'static-routes-setup', animated: false },
   { source: 'gre-ipsec-tunnel-setup', target: 'bgp-setup', animated: false, sourceHandle: 'bottom', targetHandle: 'top' },
-  { source: 'network-interconnect-setup', target: 'bgp-setup', animated: false },
-  { source: 'static-routes-setup', target: 'preflight', animated: false },
+  { source: 'network-interconnect-setup', target: 'bgp-setup', animated: false, sourceHandle: 'right' },
+  { source: 'network-interconnect-setup', target: 'static-routes-setup', animated: false, sourceHandle: 'top', targetHandle: 'bottom' },
+  { source: 'static-routes-setup', target: 'preflight', animated: false, sourceHandle: 'right' },
   { source: 'bgp-setup', target: 'preflight', animated: false },
   { source: 'preflight', target: 'advertise-prefixes-always-on', animated: false },
   { source: 'preflight', target: 'advertise-prefixes-on-demand', animated: false },
