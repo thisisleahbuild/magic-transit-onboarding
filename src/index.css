@@ -39,6 +39,17 @@ h1, h2, h3, h4, h5, h6 {
   cursor: pointer;
 }
 
+/* Force group panels (default type) and headers to not block clicks */
+.react-flow__node-default,
+.react-flow__node-groupHeader {
+  pointer-events: none !important;
+}
+
+/* Ensure custom step nodes can receive clicks */
+.react-flow__node-custom {
+  pointer-events: auto !important;
+}
+
 .react-flow__node.selected {
   box-shadow: 0 0 0 3px var(--cf-orange);
 }

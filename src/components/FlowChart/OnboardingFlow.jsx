@@ -8,13 +8,14 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
-import { onboardingSteps, stepConnections, stepGroups } from '../../data/onboarding-steps';
+import { onboardingSteps as magicTransitSteps, stepConnections as magicTransitConnections, stepGroups as magicTransitGroups } from '../../data/onboarding-steps';
+import { onboardingSteps as magicWanSteps, stepConnections as magicWanConnections, stepGroups as magicWanGroups } from '../../data/magic-wan-steps';
 import { useApp } from '../../contexts/AppContext';
 import StepNode from './StepNode';
 
 // Group header component
 const GroupHeader = ({ data }) => (
-  <div className="bg-cf-gray-900 rounded px-4 py-2 flex items-center justify-between gap-4" style={{ width: data.panelWidth }}>
+  <div className="bg-cf-gray-900 rounded px-4 py-2 flex items-center justify-between gap-4" style={{ width: data.panelWidth, pointerEvents: 'none' }}>
     <div className="text-sm font-semibold text-white tracking-wide">
       {data.title}
     </div>
@@ -37,8 +38,8 @@ const PANEL_CONFIG = {
 };
 
 // Calculate expanded height based on dependencies
-const calculateExpandedHeight = (stepId) => {
-  const step = onboardingSteps.find(s => s.id === stepId);
+const calculateExpandedHeight = (stepId, steps) => {
+  const step = steps.find(s => s.id === stepId);
   if (!step || !step.dependencies) return PANEL_CONFIG.collapsedNodeHeight;
   
   const baseHeight = 150;
@@ -64,8 +65,13 @@ const calculateExpandedHeight = (stepId) => {
   return baseHeight + expandedSection + depsHeader + (totalDeps * depItem) + (gaps * itemGap) + (groups * groupWrapper);
 };
 
-const OnboardingFlow = () => {
+const OnboardingFlow = ({ product = 'magic-transit' }) => {
   const { expandedSteps, highlightedSteps } = useApp();
+
+  // Select data based on product
+  const onboardingSteps = product === 'magic-wan' ? magicWanSteps : magicTransitSteps;
+  const stepConnections = product === 'magic-wan' ? magicWanConnections : magicTransitConnections;
+  const stepGroups = product === 'magic-wan' ? magicWanGroups : magicTransitGroups;
 
   // Convert steps to nodes with group headers
   const initialNodes = useMemo(
@@ -86,23 +92,24 @@ const OnboardingFlow = () => {
         
         if (groupSteps.length === 0) return [];
         
-        const firstStep = groupSteps[0];
-        const lastStep = groupSteps[groupSteps.length - 1];
-        
         const { padding, bottomPadding, headerHeight, nodeWidth, collapsedNodeHeight } = PANEL_CONFIG;
         
+        // Calculate bounds using min/max of all positions (supports vertically stacked groups)
+        const xPositions = groupSteps.map(s => s.position.x);
         const yPositions = groupSteps.map(s => s.position.y);
+        const minX = Math.min(...xPositions);
+        const maxX = Math.max(...xPositions);
         const minY = Math.min(...yPositions);
         const maxY = Math.max(...yPositions);
         const baseVerticalSpan = maxY - minY;
         
-        const panelX = firstStep.position.x - padding;
+        const panelX = minX - padding;
         const panelY = minY - headerHeight - padding;
-        const panelWidth = (lastStep.position.x - firstStep.position.x) + nodeWidth + (padding * 2);
+        const panelWidth = (maxX - minX) + nodeWidth + (padding * 2);
         const panelHeight = headerHeight + padding + baseVerticalSpan + collapsedNodeHeight + bottomPadding;
         
         return [
-          // Group background panel
+          // Group background panel - rendered first so it's behind
           {
             id: `group-panel-${group.id}`,
             type: 'default',
@@ -113,7 +120,6 @@ const OnboardingFlow = () => {
               backgroundColor: 'rgba(26, 26, 26, 0.3)',
               border: '1px solid #404040',
               borderRadius: '0px',
-              zIndex: -1,
             },
             draggable: false,
             selectable: false,
@@ -127,16 +133,17 @@ const OnboardingFlow = () => {
               x: panelX, 
               y: panelY
             },
-            data: { ...group, panelWidth },
             draggable: false,
             selectable: false,
+            data: { ...group, panelWidth },
           }
         ];
       });
 
+      // Return group nodes first (rendered behind), then step nodes (rendered on top)
       return [...groupNodes, ...stepNodes];
     },
-    []
+    [onboardingSteps, stepGroups]
   );
 
   // Convert connections to edges with highlighting
@@ -180,7 +187,7 @@ const OnboardingFlow = () => {
           },
         };
       }),
-    [highlightedSteps, expandedSteps]
+    [stepConnections, highlightedSteps, expandedSteps]
   );
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -219,7 +226,7 @@ const OnboardingFlow = () => {
           const isAboveExpanded = expandedSteps.includes(nodeAbove.id);
           
           if (isAboveExpanded) {
-            const expandedHeight = calculateExpandedHeight(nodeAbove.id);
+            const expandedHeight = calculateExpandedHeight(nodeAbove.id, onboardingSteps);
             const minGap = 20;
             const newY = nodeAbove.position.y + expandedHeight + minGap;
             
@@ -270,7 +277,7 @@ const OnboardingFlow = () => {
         const bottomShift = adjustedMaxY - originalMaxY;
         const bottomNode = adjustedGroupNodes.find(n => n.position.y === adjustedMaxY);
         const bottomCardDelta = bottomNode && expandedSteps.includes(bottomNode.id)
-          ? calculateExpandedHeight(bottomNode.id) - collapsedNodeHeight
+          ? calculateExpandedHeight(bottomNode.id, onboardingSteps) - collapsedNodeHeight
           : 0;
 
         // Base height + deltas (maintains constant padding)
@@ -284,7 +291,7 @@ const OnboardingFlow = () => {
         };
       });
     });
-  }, [expandedSteps, setNodes]);
+  }, [expandedSteps, setNodes, onboardingSteps, stepGroups]);
 
   // Update panel heights when expanded steps change
   useEffect(() => {
@@ -309,6 +316,9 @@ const OnboardingFlow = () => {
         onEdgesChange={onEdgesChange}
         onInit={onInit}
         nodeTypes={nodeTypes}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        elementsSelectable={true}
         fitView
         minZoom={0.5}
         maxZoom={1.5}

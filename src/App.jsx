@@ -30,8 +30,8 @@ function App() {
           {/* Magic Transit Flow - shown when active */}
           {activeSection === 'magic-transit' && (
             <div className="h-screen relative">
-              <OnboardingFlow />
-              <DependencyPanel />
+              <OnboardingFlow product="magic-transit" />
+              <DependencyPanel product="magic-transit" />
             </div>
           )}
           
@@ -46,15 +46,9 @@ function App() {
           
           {/* Magic WAN Flow - shown when active */}
           {activeSection === 'magic-wan' && (
-            <div className="h-screen relative bg-white flex items-center justify-center px-16">
-              <div className="text-center">
-                <h3 className="text-2xl font-display font-semibold text-cf-gray-900 mb-4">
-                  Magic WAN Onboarding
-                </h3>
-                <p className="text-lg text-cf-gray-600 font-light">
-                  Coming soon
-                </p>
-              </div>
+            <div className="h-screen relative">
+              <OnboardingFlow product="magic-wan" />
+              <DependencyPanel product="magic-wan" />
             </div>
           )}
         </main>

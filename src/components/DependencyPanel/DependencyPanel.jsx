@@ -2,11 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, ArrowLeft, ExternalLink, Calendar, ArrowUpRight, Dot, MonitorCheck, CodeXml } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { dependencyDefinitions } from '../../data/dependency-definitions';
-import { onboardingSteps } from '../../data/onboarding-steps';
+import { dependencyDefinitions as magicTransitDeps } from '../../data/dependency-definitions';
+import { magicWanDependencies as magicWanDeps } from '../../data/magic-wan-dependencies';
+import { onboardingSteps as magicTransitSteps } from '../../data/onboarding-steps';
+import { onboardingSteps as magicWanSteps } from '../../data/magic-wan-steps';
 
-const DependencyPanel = () => {
+const DependencyPanel = ({ product = 'magic-transit' }) => {
   const { selectedDependency, selectDependency, highlightedSteps, expandedSteps, toggleStep } = useApp();
+  
+  // Select data based on product
+  const dependencyDefinitions = product === 'magic-wan' ? magicWanDeps : magicTransitDeps;
+  const onboardingSteps = product === 'magic-wan' ? magicWanSteps : magicTransitSteps;
   
   const isOpen = !!selectedDependency;
   const dependency = isOpen ? dependencyDefinitions[selectedDependency] : null;
@@ -98,14 +104,20 @@ const DependencyPanel = () => {
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <a
-                    href={dependency.definition.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xl font-display font-bold leading-tight text-cf-gray-900 hover:text-cf-gray-700 underline decoration-dotted hover:decoration-solid transition-colors inline-block"
-                  >
-                    {dependency.title}
-                  </a>
+                  {dependency.definition?.source ? (
+                    <a
+                      href={dependency.definition.source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xl font-display font-bold leading-tight text-cf-gray-900 hover:text-cf-gray-700 underline decoration-dotted hover:decoration-solid transition-colors inline-block"
+                    >
+                      {dependency.title}
+                    </a>
+                  ) : (
+                    <h2 className="text-xl font-display font-bold leading-tight text-cf-gray-900">
+                      {dependency.title}
+                    </h2>
+                  )}
                   {dependency.accessMethod === 'dashboard' && dependency.dashboardUrl && (
                     <a
                       href={dependency.dashboardUrl}
@@ -128,9 +140,8 @@ const DependencyPanel = () => {
             <div className="flex-1 overflow-y-auto bg-cf-gray-50">
               <div className="p-8 space-y-8">
                 {/* Definition */}
-                <section>
-                  
-                  
+                {dependency.definition?.content && (
+                  <section>
                     <div className="prose prose-sm max-w-none text-cf-gray-800 whitespace-pre-line leading-relaxed font-light break-words">
                       {dependency.definition.content.split('\n').map((line, idx) => {
                         // Convert **text** to <strong>text</strong> and URLs to clickable links
@@ -161,10 +172,8 @@ const DependencyPanel = () => {
                         );
                       })}
                     </div>
-                  
-                </section>
-
-                
+                  </section>
+                )}
 
                 {/* Related Steps */}
                 {dependency.relatedSteps && dependency.relatedSteps.length > 0 && (
